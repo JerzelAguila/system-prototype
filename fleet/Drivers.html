@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drivers - Fleet Module</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar p-3">
+        <div class="text-center mb-4">
+            <img src="../assets/img/logo.png" alt="LogiX" width="60">
+            <h5 class="mt-2">Fleet Module</h5>
+        </div>
+        <a href="fleet-dashboard.html">Dashboard</a>
+        <a href="vehicles.html">Vehicles</a>
+        <a href="drivers.html" class="active">Drivers</a>
+        <a href="trips.html">Trips</a>
+        <button class="btn btn-danger mt-3 w-100" onclick="logout()">Logout</button>
+    </div>
+
+
+    <!-- Main Content -->
+    <div class="container-fluid p-4">
+        <h2>Drivers</h2>
+        <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#driverModal">Add Driver</button>
+
+
+        <table class="table table-striped table-hover" id="driverTable">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Driver Name</th>
+                    <th>License No.</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+
+<!-- Driver Modal -->
+<div class="modal fade" id="driverModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Add / Edit Driver</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="driverIndex">
+        <div class="mb-3">
+            <label>Driver Name</label>
+            <input type="text" id="driverName" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label>License No.</label>
+            <input type="text" id="licenseNo" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-success" onclick="saveDriver()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Redirect if not logged in
+if(localStorage.getItem('loggedIn') !== 'true'){
+    window.location.href = '../login.html';
+}
+
+
+function logout(){
+    localStorage.removeItem('loggedIn');
+    window.location.href = '../login.html';
+}
+
+
+// Sample driver data
+let driverData = JSON.parse(localStorage.getItem('driverData')) || [
+    {id:1,name:'Juan Dela Cruz',license:'DL-12345'},
+    {id:2,name:'Maria Santos',license:'DL-67890'}
+];
+
+
+// Render table
+function renderDrivers(){
+    const tbody = document.querySelector('#driverTable tbody');
+    tbody.innerHTML = '';
+    driverData.forEach((d,i)=>{
+        tbody.innerHTML += `<tr>
+            <td>${i+1}</td>
+            <td>${d.name}</td>
+            <td>${d.license}</td>
+            <td>
+                <button class="btn btn-primary btn-sm" onclick="editDriver(${i})" data-bs-toggle="modal" data-bs-target="#driverModal">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteDriver(${i})">Delete</button>
+            </td>
+        </tr>`;
+    });
+    localStorage.setItem('driverData', JSON.stringify(driverData));
+}
+renderDrivers();
+
+
+// Add / Edit driver
+function saveDriver(){
+    const name = document.getElementById('driverName').value;
+    const license = document.getElementById('licenseNo').value;
+    const index = document.getElementById('driverIndex').value;
+
+
+    if(name === '' || license === ''){
+        alert('Please fill in all fields.');
+        return;
+    }
+
+
+    if(index === ''){
+        driverData.push({id:Date.now(), name, license});
+    } else {
+        driverData[index].name = name;
+        driverData[index].license = license;
+    }
+
+
+    document.getElementById('driverName').value = '';
+    document.getElementById('licenseNo').value = '';
+    document.getElementById('driverIndex').value = '';
+    renderDrivers();
+    updateFleetDashboard();
+
+
+    var modalEl = document.getElementById('driverModal');
+    var modal = bootstrap.Modal.getInstance(modalEl);
+    modal.hide();
+}
+
+
+function editDriver(i){
+    document.getElementById('driverName').value = driverData[i].name;
+    document.getElementById('licenseNo').value = driverData[i].license;
+    document.getElementById('driverIndex').value = i;
+}
+
+
+function deleteDriver(i){
+    if(confirm('Are you sure?')){
+        driverData.splice(i,1);
+        renderDrivers();
+        updateFleetDashboard();
+    }
+}
+
+
+// Update Fleet Dashboard driver count
+function updateFleetDashboard(){
+    if(localStorage.getItem('fleetDashboard')){
+        const event = new Event('updateDrivers');
+        window.dispatchEvent(event);
+    }
+}
+</script>
+</body>
+</html>

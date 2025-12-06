@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Movement - Warehouse Module</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar p-3">
+        <div class="text-center mb-4">
+            <img src="../assets/img/logo.png" alt="LogiX" width="60">
+            <h5 class="mt-2">Warehouse Module</h5>
+        </div>
+        <a href="warehouse-dashboard.html">Dashboard</a>
+        <a href="inventory.html">Inventory</a>
+        <a href="inbound.html">Inbound</a>
+        <a href="outbound.html">Outbound</a>
+        <a href="stock-movement.html" class="active">Stock Movement</a>
+        <button class="btn btn-danger mt-3 w-100" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container-fluid p-4">
+        <h2>Stock Movement</h2>
+
+        <table class="table table-striped table-hover" id="movementTable">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Type</th>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+if(localStorage.getItem('loggedIn') !== 'true'){
+    window.location.href = '../login.html';
+}
+
+function logout(){
+    localStorage.removeItem('loggedIn');
+    window.location.href = '../login.html';
+}
+
+// Load data
+let inventoryData = JSON.parse(localStorage.getItem('inventoryData')) || [];
+let inboundData = JSON.parse(localStorage.getItem('inboundData')) || [];
+let outboundData = JSON.parse(localStorage.getItem('outboundData')) || [];
+
+// Render movement table
+function renderMovement(){
+    const tbody = document.querySelector('#movementTable tbody');
+    tbody.innerHTML = '';
+    let allRecords = [];
+
+    inboundData.forEach(record=>{
+        allRecords.push({...record, type:'Inbound'});
+    });
+    outboundData.forEach(record=>{
+        allRecords.push({...record, type:'Outbound'});
+    });
+
+    // Sort by date descending
+    allRecords.sort((a,b)=>new Date(b.date) - new Date(a.date));
+
+    allRecords.forEach((record,i)=>{
+        const item = inventoryData.find(it=>it.sku===record.sku);
+        tbody.innerHTML += `<tr>
+            <td>${i+1}</td>
+            <td>${record.type}</td>
+            <td>${item ? item.name : record.sku}</td>
+            <td>${record.qty}</td>
+            <td>${record.date}</td>
+        </tr>`;
+    });
+}
+
+renderMovement();
+
+// Update table when changes happen
+window.addEventListener('updateInbound', renderMovement);
+window.addEventListener('updateOutbound', renderMovement);
+window.addEventListener('updateInventory', renderMovement);
+</script>
+</body>
+</html>

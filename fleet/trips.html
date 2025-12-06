@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trips - Fleet Module</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar p-3">
+        <div class="text-center mb-4">
+            <img src="../assets/img/logo.png" alt="LogiX" width="60">
+            <h5 class="mt-2">Fleet Module</h5>
+        </div>
+        <a href="fleet-dashboard.html">Dashboard</a>
+        <a href="vehicles.html">Vehicles</a>
+        <a href="drivers.html">Drivers</a>
+        <a href="trips.html" class="active">Trips</a>
+        <button class="btn btn-danger mt-3 w-100" onclick="logout()">Logout</button>
+    </div>
+
+
+    <!-- Main Content -->
+    <div class="container-fluid p-4">
+        <h2>Trips</h2>
+        <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#tripModal">Add Trip</button>
+
+
+        <table class="table table-striped table-hover" id="tripTable">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Vehicle</th>
+                    <th>Driver</th>
+                    <th>Destination</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+
+<!-- Trip Modal -->
+<div class="modal fade" id="tripModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Add / Edit Trip</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="tripIndex">
+        <div class="mb-3">
+            <label>Vehicle</label>
+            <select id="tripVehicle" class="form-select"></select>
+        </div>
+        <div class="mb-3">
+            <label>Driver</label>
+            <select id="tripDriver" class="form-select"></select>
+        </div>
+        <div class="mb-3">
+            <label>Destination</label>
+            <input type="text" id="tripDestination" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-success" onclick="saveTrip()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Redirect if not logged in
+if(localStorage.getItem('loggedIn') !== 'true'){
+    window.location.href = '../login.html';
+}
+
+
+function logout(){
+    localStorage.removeItem('loggedIn');
+    window.location.href = '../login.html';
+}
+
+
+// Load vehicles and drivers from localStorage
+let fleetData = JSON.parse(localStorage.getItem('fleetData')) || [];
+let driverData = JSON.parse(localStorage.getItem('driverData')) || [];
+let tripData = JSON.parse(localStorage.getItem('tripData')) || [];
+
+
+// Populate vehicle & driver selects
+function populateSelects(){
+    const vehicleSelect = document.getElementById('tripVehicle');
+    const driverSelect = document.getElementById('tripDriver');
+    vehicleSelect.innerHTML = '';
+    driverSelect.innerHTML = '';
+    fleetData.forEach((v,i)=>vehicleSelect.innerHTML += `<option value="${v.name}">${v.name}</option>`);
+    driverData.forEach((d,i)=>driverSelect.innerHTML += `<option value="${d.name}">${d.name}</option>`);
+}
+populateSelects();
+
+
+// Render trips table
+function renderTrips(){
+    const tbody = document.querySelector('#tripTable tbody');
+    tbody.innerHTML = '';
+    tripData.forEach((t,i)=>{
+        tbody.innerHTML += `<tr>
+            <td>${i+1}</td>
+            <td>${t.vehicle}</td>
+            <td>${t.driver}</td>
+            <td>${t.destination}</td>
+            <td>
+                <button class="btn btn-primary btn-sm" onclick="editTrip(${i})" data-bs-toggle="modal" data-bs-target="#tripModal">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteTrip(${i})">Delete</button>
+            </td>
+        </tr>`;
+    });
+    localStorage.setItem('tripData', JSON.stringify(tripData));
+    updateFleetDashboard();
+}
+renderTrips();
+
+
+// Add / Edit trip
+function saveTrip(){
+    const vehicle = document.getElementById('tripVehicle').value;
+    const driver = document.getElementById('tripDriver').value;
+    const destination = document.getElementById('tripDestination').value;
+    const index = document.getElementById('tripIndex').value;
+
+
+    if(vehicle === '' || driver === '' || destination === ''){
+        alert('Please fill all fields.');
+        return;
+    }
+
+
+    if(index === ''){
+        tripData.push({id:Date.now(), vehicle, driver, destination});
+    } else {
+        tripData[index].vehicle = vehicle;
+        tripData[index].driver = driver;
+        tripData[index].destination = destination;
+    }
+
+
+    document.getElementById('tripVehicle').value = '';
+    document.getElementById('tripDriver').value = '';
+    document.getElementById('tripDestination').value = '';
+    document.getElementById('tripIndex').value = '';
+
+
+    renderTrips();
+    var modalEl = document.getElementById('tripModal');
+    var modal = bootstrap.Modal.getInstance(modalEl);
+    modal.hide();
+}
+
+
+// Edit trip
+function editTrip(i){
+    document.getElementById('tripVehicle').value = tripData[i].vehicle;
+    document.getElementById('tripDriver').value = tripData[i].driver;
+    document.getElementById('tripDestination').value = tripData[i].destination;
+    document.getElementById('tripIndex').value = i;
+}
+
+
+// Delete trip
+function deleteTrip(i){
+    if(confirm('Are you sure?')){
+        tripData.splice(i,1);
+        renderTrips();
+    }
+}
+
+
+// Update Fleet Dashboard totalTrips
+function updateFleetDashboard(){
+    if(localStorage.getItem('fleetDashboard')){
+        const event = new Event('updateTrips');
+        window.dispatchEvent(event);
+    }
+}
+</script>
+</body>
+</html>

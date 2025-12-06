@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicles - Fleet Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</head>
+<body class="p-4">
+
+
+<h2>Vehicles</h2>
+<button class="btn btn-primary mb-3" onclick="showAddForm()">Add Vehicle</button>
+
+
+<!-- Add/Edit Form -->
+<div id="vehicleForm" class="mb-4" style="display:none;">
+    <input type="hidden" id="vehicleId">
+    <div class="mb-2">
+        <input type="text" id="vehicleName" placeholder="Vehicle Name" class="form-control">
+    </div>
+    <div class="mb-2">
+        <input type="text" id="vehiclePlate" placeholder="Plate Number" class="form-control">
+    </div>
+    <div class="mb-2">
+        <select id="vehicleStatus" class="form-control">
+            <option value="Active">Active</option>
+            <option value="Maintenance">Maintenance</option>
+        </select>
+    </div>
+    <button class="btn btn-success" onclick="saveVehicle()">Save</button>
+    <button class="btn btn-secondary" onclick="hideForm()">Cancel</button>
+</div>
+
+
+<!-- Vehicles Table -->
+<table class="table table-striped" id="vehicleTable">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Plate</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+
+<script>
+// Check login
+if(localStorage.getItem('loggedIn')!=='true'){window.location.href='../login.html';}
+
+
+// Initialize vehicles
+let vehicles = JSON.parse(localStorage.getItem('vehiclesData')) || [];
+
+
+// Functions
+function showAddForm(){
+    document.getElementById('vehicleForm').style.display = 'block';
+    document.getElementById('vehicleId').value = '';
+    document.getElementById('vehicleName').value = '';
+    document.getElementById('vehiclePlate').value = '';
+    document.getElementById('vehicleStatus').value = 'Active';
+}
+function hideForm(){ document.getElementById('vehicleForm').style.display = 'none'; }
+
+
+function saveVehicle(){
+    const id = document.getElementById('vehicleId').value;
+    const name = document.getElementById('vehicleName').value;
+    const plate = document.getElementById('vehiclePlate').value;
+    const status = document.getElementById('vehicleStatus').value;
+
+
+    if(!name || !plate){ alert('Please fill all fields'); return; }
+
+
+    if(id){ // Edit
+        let v = vehicles.find(v=>v.id==id);
+        v.name = name; v.plate = plate; v.status = status;
+    } else { // Add
+        const newId = vehicles.length ? Math.max(...vehicles.map(v=>v.id))+1 : 1;
+        vehicles.push({id:newId, name, plate, status});
+    }
+
+
+    localStorage.setItem('vehiclesData', JSON.stringify(vehicles));
+    hideForm(); renderTable();
+}
+
+
+function editVehicle(id){
+    const v = vehicles.find(v=>v.id==id);
+    document.getElementById('vehicleId').value = v.id;
+    document.getElementById('vehicleName').value = v.name;
+    document.getElementById('vehiclePlate').value = v.plate;
+    document.getElementById('vehicleStatus').value = v.status;
+    document.getElementById('vehicleForm').style.display = 'block';
+}
+
+
+function deleteVehicle(id){
+    if(confirm('Delete this vehicle?')){
+        vehicles = vehicles.filter(v=>v.id!=id);
+        localStorage.setItem('vehiclesData', JSON.stringify(vehicles));
+        renderTable();
+    }
+}
+
+
+function renderTable(){
+    const tbody = document.querySelector("#vehicleTable tbody");
+    tbody.innerHTML = '';
+    vehicles.forEach(v=>{
+        tbody.innerHTML += `<tr>
+            <td>${v.id}</td>
+            <td>${v.name}</td>
+            <td>${v.plate}</td>
+            <td>${v.status}</td>
+            <td>
+                <button class="btn btn-sm btn-warning me-1" onclick="editVehicle(${v.id})">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteVehicle(${v.id})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+
+// Initial render
+renderTable();
+</script>
+</body>
+</html>

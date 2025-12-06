@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warehouse Dashboard - LogiX</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+<style>
+.card-icon { font-size: 50px; margin-bottom: 10px; color: white; }
+.card-info { background-color: #0EA5E9; color: white; }
+.card-primary { background-color: #3B82F6; color: white; }
+.card-success { background-color: #10B981; color: white; }
+</style>
+</head>
+<body>
+<div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar p-3">
+        <div class="text-center mb-4">
+            <i class="bi bi-box-seam" style="font-size:40px;"></i>
+            <h5 class="mt-2">Warehouse Module</h5>
+        </div>
+        <a href="warehouse-dashboard.html" class="active">Dashboard</a>
+        <a href="inventory.html">Inventory</a>
+        <a href="inbound.html">Inbound</a>
+        <a href="outbound.html">Outbound</a>
+        <a href="stock-movement.html">Stock Movement</a>
+        <a href="add-item.html">Add Item</a>
+        <button class="btn btn-danger mt-3 w-100" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container-fluid p-4">
+        <h2>Warehouse Dashboard</h2>
+
+        <div class="row mt-4">
+            <div class="col-md-4 mb-3">
+                <div class="card card-info text-center p-4 shadow">
+                    <i class="bi bi-archive card-icon"></i>
+                    <h5>Total Inventory</h5>
+                    <p class="display-6" id="totalInventory">0</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card card-primary text-center p-4 shadow">
+                    <i class="bi bi-box-arrow-in-down card-icon"></i>
+                    <h5>Total Inbound</h5>
+                    <p class="display-6" id="totalInbound">0</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card card-success text-center p-4 shadow">
+                    <i class="bi bi-box-arrow-up card-icon"></i>
+                    <h5>Total Outbound</h5>
+                    <p class="display-6" id="totalOutbound">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+if(localStorage.getItem('loggedIn') !== 'true'){ window.location.href='../login.html'; }
+function logout(){ localStorage.removeItem('loggedIn'); window.location.href='../login.html'; }
+
+// Dummy data for prototype
+let inventory = JSON.parse(localStorage.getItem('inventoryData')) || [];
+let inbound = JSON.parse(localStorage.getItem('inboundData')) || [];
+let outbound = JSON.parse(localStorage.getItem('outboundData')) || [];
+
+// Display counts
+document.getElementById('totalInventory').textContent = inventory.length;
+document.getElementById('totalInbound').textContent = inbound.length;
+document.getElementById('totalOutbound').textContent = outbound.length;
+</script>
+</body>
+</html>

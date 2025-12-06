@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Item Details - Warehouse</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+<style>
+body { font-family: 'Roboto', sans-serif; background-color: #f5f5f5; }
+.container { max-width: 600px; margin-top: 50px; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+h2 { margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Item Details</h2>
+    <button class="btn btn-secondary mb-3" onclick="goBack()"><i class="bi bi-arrow-left"></i> Back to Inventory</button>
+
+    <form id="itemForm">
+        <input type="hidden" id="itemId">
+        <div class="mb-3">
+            <label for="itemName" class="form-label">Item Name</label>
+            <input type="text" id="itemName" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label for="itemSKU" class="form-label">SKU</label>
+            <input type="text" id="itemSKU" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label for="itemQuantity" class="form-label">Quantity</label>
+            <input type="number" id="itemQuantity" class="form-control" min="0">
+        </div>
+        <div class="mb-3">
+            <label for="itemLocation" class="form-label">Location</label>
+            <input type="text" id="itemLocation" class="form-control">
+        </div>
+        <button type="button" class="btn btn-success w-100" onclick="saveItem()">Save Changes</button>
+    </form>
+</div>
+
+<script>
+// Redirect if not logged in
+if(localStorage.getItem('loggedIn') !== 'true'){ window.location.href='../login.html'; }
+
+// Get item ID from URL ?id=1
+const urlParams = new URLSearchParams(window.location.search);
+const itemId = parseInt(urlParams.get('id'));
+
+// Load items from localStorage
+let items = JSON.parse(localStorage.getItem('inventoryData')) || [];
+let item = items.find(i => i.id === itemId);
+
+if(!item){
+    alert("Item not found!");
+    window.location.href = "inventory.html";
+}
+
+// Populate form
+document.getElementById('itemId').value = item.id;
+document.getElementById('itemName').value = item.name;
+document.getElementById('itemSKU').value = item.sku;
+document.getElementById('itemQuantity').value = item.quantity;
+document.getElementById('itemLocation').value = item.location;
+
+// Save changes
+function saveItem(){
+    const id = parseInt(document.getElementById('itemId').value);
+    const name = document.getElementById('itemName').value.trim();
+    const sku = document.getElementById('itemSKU').value.trim();
+    const quantity = parseInt(document.getElementById('itemQuantity').value);
+    const location = document.getElementById('itemLocation').value.trim();
+
+    if(!name || !sku || isNaN(quantity) || !location){
+        alert("Please fill all fields correctly");
+        return;
+    }
+
+    let index = items.findIndex(i => i.id === id);
+    items[index] = {id, name, sku, quantity, location};
+    localStorage.setItem('inventoryData', JSON.stringify(items));
+    alert("Item updated successfully!");
+}
+
+// Go back to Inventory page
+function goBack(){ window.location.href = "inventory.html"; }
+</script>
+
+</body>
+</html>
